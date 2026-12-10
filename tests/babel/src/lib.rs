@@ -278,6 +278,8 @@ mod tests {
         // oxc accepts code babel declares as a parse error (no semantic pass in babel):
         // Annex B disabled-function-in-block / duplicate declarations / for-in initializer
         "annex-b/disabled",
+        // oxc retries unambiguous top-level `await` as a module, but babel reports a script-mode error
+        "es2017/async-functions/invalid-for-await-expression-init",
         // babel-parser option fixtures (`startIndex`/`startLine`) — metadata-only options
         "core/categorized/invalid-startindex-and-startline-specified-without-startcolumn",
         "core/categorized/startline-and-startcolumn-specified",

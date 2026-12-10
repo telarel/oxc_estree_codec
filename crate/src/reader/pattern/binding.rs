@@ -1,7 +1,8 @@
 use oxc::allocator::{Box as ArenaBox, Vec as ArenaVec};
 use oxc::ast::ast::{
-    ArrayPattern, AssignmentPattern, BindingIdentifier, BindingPattern,
-    BindingProperty, BindingRestElement, ObjectPattern,
+    ArrayPattern, ArrayPatternElement, AssignmentPattern, BindingIdentifier,
+    BindingPattern, BindingProperty, BindingRestElement, Elision,
+    ObjectPattern,
 };
 use oxc::span::Span;
 use sonic_rs::{JsonValueTrait, Value};
@@ -28,7 +29,7 @@ fn array_pattern<'a>(
 ) -> Result<BindingPattern<'a>, ReadError> {
     let span: Span = cx.span(node);
 
-    let mut elements: ArenaVec<'a, Option<BindingPattern<'a>>> =
+    let mut elements: ArenaVec<'a, ArrayPatternElement<'a>> =
         ArenaVec::new_in(cx.builder());
 
     let mut rest: Option<ArenaBox<'a, BindingRestElement<'a>>> = None;
@@ -47,11 +48,13 @@ fn array_pattern<'a>(
         }
 
         if item.is_null() {
-            elements.push(None);
+            let elision: Elision = Elision::new(cx.span(item), cx.builder());
+            elements.push(ArrayPatternElement::Elision(cx.box_in(elision)));
             return Ok(());
         }
 
-        elements.push(Some(read_binding_pattern(cx, item)?));
+        elements
+            .push(ArrayPatternElement::from(read_binding_pattern(cx, item)?));
 
         Ok(())
     })?;

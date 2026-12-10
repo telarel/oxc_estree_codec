@@ -1,12 +1,12 @@
 use oxc::allocator::{Box as ArenaBox, Vec as ArenaVec};
 use oxc::ast::ast::{
-    ArrayAssignmentTarget, AssignmentTarget, AssignmentTargetMaybeDefault,
-    AssignmentTargetPattern, AssignmentTargetProperty,
-    AssignmentTargetPropertyIdentifier, AssignmentTargetPropertyProperty,
-    AssignmentTargetRest, AssignmentTargetWithDefault, Expression,
-    IdentifierName, IdentifierReference, MemberExpression,
-    ObjectAssignmentTarget, PrivateIdentifier, PropertyKey,
-    SimpleAssignmentTarget,
+    ArrayAssignmentTarget, ArrayAssignmentTargetElement, AssignmentTarget,
+    AssignmentTargetMaybeDefault, AssignmentTargetPattern,
+    AssignmentTargetProperty, AssignmentTargetPropertyIdentifier,
+    AssignmentTargetPropertyProperty, AssignmentTargetRest,
+    AssignmentTargetWithDefault, Elision, Expression, IdentifierName,
+    IdentifierReference, MemberExpression, ObjectAssignmentTarget,
+    PrivateIdentifier, PropertyKey, SimpleAssignmentTarget,
 };
 use oxc::span::Span;
 use sonic_rs::{JsonValueTrait, Value};
@@ -61,7 +61,7 @@ fn array_assignment_target<'a>(
 ) -> Result<AssignmentTarget<'a>, ReadError> {
     let span: Span = cx.span(node);
 
-    let mut elements: ArenaVec<'a, Option<AssignmentTargetMaybeDefault<'a>>> =
+    let mut elements: ArenaVec<'a, ArrayAssignmentTargetElement<'a>> =
         ArenaVec::new_in(cx.builder());
 
     let mut rest: Option<ArenaBox<'a, AssignmentTargetRest<'a>>> = None;
@@ -84,12 +84,17 @@ fn array_assignment_target<'a>(
         }
 
         if item.is_null() {
-            elements.push(None);
+            let elision: Elision = Elision::new(cx.span(item), cx.builder());
+            elements.push(ArrayAssignmentTargetElement::Elision(
+                cx.box_in(elision),
+            ));
 
             return Ok(());
         }
 
-        elements.push(Some(read_assignment_target_maybe_default(cx, item)?));
+        elements.push(ArrayAssignmentTargetElement::from(
+            read_assignment_target_maybe_default(cx, item)?,
+        ));
 
         Ok(())
     })?;

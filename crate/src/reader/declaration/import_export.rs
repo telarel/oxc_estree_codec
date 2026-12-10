@@ -76,7 +76,7 @@ fn import_attribute<'a>(
     ))
 }
 
-fn read_with_clause<'a>(
+pub fn read_with_clause<'a>(
     cx: &Cx<'a>,
     node: &Value,
 ) -> Result<Option<oxc::allocator::Box<'a, WithClause<'a>>>, ReadError> {

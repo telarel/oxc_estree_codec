@@ -12,7 +12,9 @@ use sonic_rs::{JsonValueTrait, Value};
 
 use crate::errors::read::ReadError;
 use crate::reader::declaration::function::read_binding_identifier_field;
-use crate::reader::declaration::import_export::read_import_or_export_kind;
+use crate::reader::declaration::import_export::{
+    read_import_or_export_kind, read_with_clause,
+};
 use crate::reader::engine::context::{Cx, Seg, ty_of};
 use crate::reader::engine::program::split_directives_and_statements;
 use crate::reader::literal;
@@ -265,6 +267,7 @@ pub fn read_ts_module_declaration<'a>(
                 TSExternalModuleDeclaration::new(
                     span,
                     id,
+                    read_with_clause(cx, node)?,
                     body,
                     declare,
                     cx.builder(),

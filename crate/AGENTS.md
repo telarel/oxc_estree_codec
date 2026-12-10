@@ -35,6 +35,8 @@ The library crate. It converts an ESTree JSON string into an oxc `Program` and a
 - Accept arbitrary field order and unknown extra fields. Access fields by name and ignore unread fields; the eslint-typescript corpus depends on this.
 - oxc 0.160+ does not store `computed` on the AST node that holds a property key. Read `computed` from the parent node. Build `PropertyKey` from that flag.
 - A computed key uses the inherited `Expression` variants. A non-computed key uses one of `StaticIdentifier`, `StaticStringLiteral`, `StaticNumericLiteral`, `StaticBigIntLiteral`, or `PrivateIdentifier`. The serializer infers `computed` from the `PropertyKey` variant.
+- oxc 0.161+ stores object-literal methods in `ObjectMethodProperty`. Getters and setters serialize `method: false`, so dispatch on `kind`, not `method`.
+- oxc 0.162+ stores array holes in `ArrayPattern` and `ArrayAssignmentTarget` as explicit `Elision` elements. The serializer emits each hole as `null`.
 - Readers must return a typed `ReadError` for unsupported input; never panic.
 - `__internal::ProgramReader` is doc-hidden. It exists for tests and benchmarks, accepts a pre-built DOM, and does not run the JSON pre-pass.
 

@@ -193,6 +193,48 @@ fn test_json_to_program_preserves_property_key_computed_typescript() {
 }
 
 #[test]
+fn test_json_to_program_preserves_object_methods_and_array_holes() {
+    let code: &str = "const object = { m() {}, get g() { return 1; }, set g(v) {} };\nconst [a, , b] = object;\n([a, , b] = object);";
+
+    let source_type: SourceType = SourceType::from_path("a.js").unwrap();
+
+    let json: String = parse_to_json(code, source_type);
+
+    let allocator: Allocator = Allocator::default();
+
+    let program: oxc::ast::ast::Program<'_> =
+        read_with_source_type(&allocator, &json, source_type);
+
+    let after: String = program_to_json(&program, ProgramToJsonOptions::new());
+
+    assert_eq!(
+        after, json,
+        "object methods and array holes must round-trip byte-identically"
+    );
+}
+
+#[test]
+fn test_json_to_program_preserves_ambient_module_attributes() {
+    let code: &str = "declare module \"*.css\" with { type: \"css\" } {\n\texport const stylesheet: CSSStyleSheet;\n}\ndeclare module \"*.text\" with { type: \"text\" };";
+
+    let source_type: SourceType = SourceType::from_path("m.ts").unwrap();
+
+    let json: String = parse_to_json(code, source_type);
+
+    let allocator: Allocator = Allocator::default();
+
+    let program: oxc::ast::ast::Program<'_> =
+        read_with_source_type(&allocator, &json, source_type);
+
+    let after: String = program_to_json(&program, ProgramToJsonOptions::new());
+
+    assert_eq!(
+        after, json,
+        "import attributes on ambient module declarations must round-trip byte-identically"
+    );
+}
+
+#[test]
 fn test_json_to_program_rejects_non_computed_dynamic_property_key() {
     let allocator: Allocator = Allocator::default();
 

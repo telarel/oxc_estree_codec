@@ -7,9 +7,9 @@ use oxc::ast::ast::{
     FormalParameterKind, FormalParameters, FunctionBody, FunctionType,
     IdentifierName, ImportExpression, ImportMeta, ImportPhase,
     LogicalExpression, MemberExpression, NewExpression, NewTarget,
-    ObjectExpression, ObjectProperty, ObjectPropertyKind,
-    ParenthesizedExpression, PrivateFieldExpression, PrivateIdentifier,
-    PrivateInExpression, PropertyKind, SequenceExpression,
+    ObjectExpression, ObjectMethodKind, ObjectMethodProperty, ObjectProperty,
+    ObjectPropertyKind, ParenthesizedExpression, PrivateFieldExpression,
+    PrivateIdentifier, PrivateInExpression, SequenceExpression,
     SimpleAssignmentTarget, SpreadElement, StaticMemberExpression, Super,
     TSAsExpression, TSInstantiationExpression, TSNonNullExpression,
     TSSatisfiesExpression, TSThisParameter, TSTypeAssertion,
@@ -163,20 +163,42 @@ fn object_property<'a>(
     cx: &Cx<'a>,
     node: &Value,
 ) -> Result<ObjectProperty<'a>, ReadError> {
-    let kind: PropertyKind = match node.get("kind").and_then(Value::as_str) {
-        | Some("init") => PropertyKind::Init,
-        | Some("get") => PropertyKind::Get,
-        | Some("set") => PropertyKind::Set,
-        | _ => return Err(cx.err(node)),
-    };
+    if node.get("kind").and_then(Value::as_str) != Some("init") {
+        return Err(cx.err(node));
+    }
 
     Ok(ObjectProperty::new(
         cx.span(node),
-        kind,
         cx.property_key(node)?,
         cx.expr(node, "value")?,
-        cx.flag(node, "method"),
         cx.flag(node, "shorthand"),
+        cx.builder(),
+    ))
+}
+
+fn object_method_property<'a>(
+    cx: &Cx<'a>,
+    node: &Value,
+) -> Result<ObjectMethodProperty<'a>, ReadError> {
+    let kind: ObjectMethodKind = match node.get("kind").and_then(Value::as_str)
+    {
+        | Some("init") => ObjectMethodKind::Method,
+        | Some("get") => ObjectMethodKind::Get,
+        | Some("set") => ObjectMethodKind::Set,
+        | _ => return Err(cx.err(node)),
+    };
+
+    let value: Expression<'a> = cx.expr(node, "value")?;
+
+    let Expression::FunctionExpression(value) = value else {
+        return Err(cx.err(node));
+    };
+
+    Ok(ObjectMethodProperty::new(
+        cx.span(node),
+        kind,
+        cx.property_key(node)?,
+        value,
         cx.builder(),
     ))
 }
@@ -194,6 +216,18 @@ fn object_properties<'a>(
             );
 
             return Ok(ObjectPropertyKind::SpreadProperty(cx.box_in(spread)));
+        }
+
+        let is_method: bool = cx.flag(item, "method")
+            || item
+                .get("kind")
+                .and_then(Value::as_str)
+                .is_some_and(|kind| kind != "init");
+
+        if is_method {
+            return Ok(ObjectPropertyKind::MethodProperty(
+                cx.box_in(object_method_property(cx, item)?),
+            ));
         }
 
         Ok(ObjectPropertyKind::ObjectProperty(

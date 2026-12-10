@@ -1,3 +1,13 @@
+## Next
+
+### Breaking
+
+- change the `oxc` version range to `~0.162.0`
+
+### Features
+
+- add support for import attributes on ambient module declarations to `json_to_program`
+
 ## 0.3.0 (2026-11-25)
 
 ### Breaking
