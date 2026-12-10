@@ -93,8 +93,6 @@ mod tests {
     // path-component boundaries. Maintained by hand; the test asserts each
     // entry still matches at least one collected case.
     const TS_SKIP_LIST: &[&str] = &[
-        // TS errors ("Identifier expected"); oxc accepts a declare function with no id
-        "declaration/TSDeclareFunction/fixtures/_error_/missing-id-and-not-exported",
         // TS errors ("'async' modifier cannot be used in an ambient context"); oxc accepts `declare async function`
         "declaration/TSDeclareFunction/fixtures/_error_/async",
         // TS errors ("'extends' list cannot be empty"); oxc accepts `extends implements` as a heritage name
@@ -110,10 +108,6 @@ mod tests {
         // oxc parser: "Only ambient modules can use quoted names" (TS accepts `module 'a' {}`)
         "declaration/TSModuleDeclaration/fixtures/module-id-literal",
         // oxc semantic: "'using' declarations are not allowed at the top level of a script" (TS accepts)
-        "declaration/VariableDeclaration/fixtures/await-using-multiple-declarations",
-        // oxc semantic: "'using' declarations are not allowed at the top level of a script" (TS accepts)
-        "declaration/VariableDeclaration/fixtures/await-using-with-value",
-        // oxc semantic: "'using' declarations are not allowed at the top level of a script" (TS accepts)
         "declaration/VariableDeclaration/fixtures/using-id-init",
         // oxc semantic: "'using' declarations are not allowed at the top level of a script" (TS accepts)
         "declaration/VariableDeclaration/fixtures/using-id-type-init",
@@ -125,6 +119,9 @@ mod tests {
         "element/AccessorProperty/fixtures/modifier-readonly",
         // oxc parser: "Type annotation cannot appear on a constructor declaration" (TS accepts)
         "legacy-fixtures/basics/fixtures/class-with-constructor-and-return-type",
+        // oxc parser: "'abstract' modifier can only appear on a class, method, or property declaration"
+        // (TS accepts an abstract optional method named `'constructor'`)
+        "element/TSAbstractMethodDefinition/fixtures/constructor-string-literal-optional",
         // oxc parser: "Identifier expected. 'await' is a reserved word" (TS accepts `await` as a binding)
         "legacy-fixtures/basics/fixtures/keyword-variables",
         // oxc parser: "A 'set' accessor cannot have a return type annotation" (TS accepts)

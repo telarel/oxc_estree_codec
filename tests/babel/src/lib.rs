@@ -207,9 +207,6 @@ mod tests {
         // module blocks (`module { }`) via es2026 explicit-resource-management tree
         "es2026/async-explicit-resource-management/valid-module-block-top-level-using-binding",
         "es2026/explicit-resource-management/valid-module-block-top-level-using-binding",
-        // oxc: "Keywords cannot contain escape characters" for escaped `using` keyword
-        "es2026/explicit-resource-management/valid-for-await-using-binding-escaped-of-of",
-        "es2026/explicit-resource-management/valid-for-using-binding-escaped-of-of",
         // oxc parser does not support Annex B.3.1 web-compat call-expression assignment targets
         "annex-b/enabled/valid-assignment-target-type",
         "annex-b/enabled/valid-assignment-target-type-createParenthesizedExpressions",
@@ -224,6 +221,19 @@ mod tests {
         "core/opts/allowNewTargetOutsideFunction-true",
         "core/opts/allowSuperOutsideMethod-true",
         "core/opts/allowUndeclaredExports",
+        // `sourceType: "unambiguous"` fixtures where Babel treats top-level await
+        // or `using` as module syntax but oxc resolves them to a script
+        "core/sourcetype-unambiguous/module-for-await-of",
+        "core/sourcetype-unambiguous/module-using",
+        // `allowAwaitOutsideFunction` option — oxc parser does not support it
+        "core/sourcetype-unambiguous/script-for-await-of-allow-await-outside-function",
+        // `doExpressions`/`asyncDoExpressions` plugins — oxc parser does not support them
+        "core/sourcetype-unambiguous/module-await-after-async-do",
+        "core/sourcetype-unambiguous/module-import-meta-in-async-do",
+        "core/sourcetype-unambiguous/script-await-in-async-do",
+        // `moduleBlocks` plugin (`module { }`) — oxc parser does not support it
+        "core/sourcetype-unambiguous/module-using-before-module-block",
+        "core/sourcetype-unambiguous/script-using-in-module-block",
         // `allowImportExportEverywhere` in script mode — unsupported option; babel
         // accepts `export default let` through ASI
         "es2015/let/export-default-let-with-linebreak-and-keyword",
@@ -260,11 +270,13 @@ mod tests {
         "typescript/function/declare-pattern-parameters",
         // oxc parser: "Only ambient modules can use quoted names" (babel accepts `module 'a' {}`)
         "typescript/module-namespace/head",
-        // oxc parser: `declare var` inside module namespace (babel accepts)
-        "typescript/scope/namespace-declaration-var",
-        "typescript/scope/namespace-declaration-var-2",
         // oxc semantic: "Ambient modules cannot be nested in other modules" (babel accepts)
         "typescript/scope/redeclaration-in-nested-module",
+        // oxc semantic does not report an `export` whose binding is not visible (babel errors)
+        "typescript/scope/export-import-from-closed-module",
+        "typescript/scope/global-augmentation-private-import-forward-export",
+        // oxc semantic does not report duplicate `import =` bindings across global augmentations
+        "typescript/scope/global-augmentation-exported-import-across-modules",
         // oxc parser: regex flag in JSX conditional (babel accepts `<h1>` after `==` without space)
         "typescript/tsx/assignment-in-conditional-expression",
         // oxc parser: "Unexpected token" for `<C<number>></C>` JSX instantiation expressions
@@ -273,8 +285,6 @@ mod tests {
         "typescript/types/const-type-parameters",
         // oxc semantic: "'infer' declarations are only permitted in the 'extends' clause" (babel accepts)
         "typescript/types/literal-string-4",
-        // oxc semantic: "'using' declarations are not allowed at the top level of a script" (babel accepts)
-        "typescript/explicit-resource-management/valid-for-using-declaration-binding-of",
         // oxc accepts code babel declares as a parse error (no semantic pass in babel):
         // Annex B disabled-function-in-block / duplicate declarations / for-in initializer
         "annex-b/disabled",
@@ -286,11 +296,6 @@ mod tests {
         "core/categorized/startline-specified",
         // babel `sourceType: commonjs` option fixtures — oxc semantic is stricter
         "core/sourcetype-commonjs",
-        // babel/oxc disagree on legacy-octal-adjacent BigInt literal recovery
-        "core/regression/non-octal-float-strict-mode",
-        "core/scope/dupl-bind-func-module",
-        "core/scope/dupl-bind-func-module-sloppy",
-        "core/uncategorised/545",
         // oxc accepts `await` as an identifier in sloppy mode (babel declares an error)
         "esprima/es2015-identifier/invalid_expression_await",
         // babel declares an error for the removed import-assertions plugin; oxc accepts
@@ -300,13 +305,7 @@ mod tests {
         "experimental/_no-plugin/deferred-import-evaluation",
         "experimental/_no-plugin/source-phase-imports",
         // oxc accepts decorators babel declares as errors (restricted placements)
-        "experimental/decorator-auto-accessors/not-allowed-on-methods",
-        "experimental/decorators/invalid-parenthesized-call-expression",
-        "experimental/decorators/invalid-parenthesized-callexpression-createParenthesizedExpressions",
-        "experimental/decorators/no-constructor-decorators",
         "experimental/decorators/plugin-conflict",
-        "experimental/decorators/restricted-1",
-        "experimental/decorators/restricted-2",
         "experimental/decorators/export-decorated-class-without-plugin",
         // oxc accepts `declare` on abstract/TS field decorators (babel declares an error)
         "experimental/decorators/typescript-abstract-field",
@@ -315,13 +314,11 @@ mod tests {
         "experimental/discard-binding/invalid-no-syntaxType-option",
         // oxc accepts `export default from` identifier case (babel declares an error)
         "experimental/export-extensions/invalid-default-from-identifier",
-        // oxc accepts JSX html comments / non-BMP identifiers babel declares as errors
-        "jsx/errors/html-comment-module",
+        // oxc accepts JSX without the conditional plugin / non-BMP identifiers babel declares as errors
         "jsx/errors/_no_plugin-non-BMP-identifier",
         "jsx/errors/_no_plugin",
         "jsx/errors/_no-plugin-fragment",
         "jsx/errors/_no-plugin-jsx-expression",
-        "jsx/errors/unicode-escape-in-identifier",
         // oxc accepts `declare`-less invalid class/interface bodies babel declares as errors
         "typescript/dts/invalid-class-implementation",
         "typescript/dts/invalid-class-initializer",
@@ -339,11 +336,7 @@ mod tests {
         // oxc accepts an unresolved export in `declare module` (babel errors)
         "typescript/scope/export-import-in-declare-module-after",
         // oxc accepts arrow-ambiguity forms babel declares as errors
-        "typescript/arrow-function/arrow-like-in-conditional-2",
         "typescript/arrow-function/generic-tsx",
-        "typescript/conditional/arrow-ambiguity",
-        "typescript/conditional/arrow-like",
-        "typescript/conditional/arrow-param",
         // oxc accepts TS casts/ambiguities babel declares as errors
         "typescript/cast/satisfies-const-error",
         "typescript/cast/unparenthesized-assert-and-assign",
@@ -352,8 +345,7 @@ mod tests {
         "typescript/disallow-jsx-ambiguity/type-parameter",
         // oxc accepts decorated type arguments babel declares as errors
         "typescript/decorators/type-arguments-invalid",
-        // oxc accepts interface-with-newline / module-namespace invalid bodies babel declares as errors
-        "typescript/interface/new-line",
+        // oxc accepts module-namespace invalid bodies babel declares as errors
         "typescript/module-namespace/invalid-body-export-named",
         "typescript/module-namespace/invalid-declare-module-identifier",
         "typescript/module-namespace/invalid-global-redeclare-block-level-variable-in-module",
