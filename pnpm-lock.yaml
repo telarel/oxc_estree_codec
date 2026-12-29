@@ -18,8 +18,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0(typescript@7.1.2)
       '@decimalturn/toml-patch':
-        specifier: ^3.3.6
-        version: 3.3.6
+        specifier: ^3.3.7
+        version: 3.3.7
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -109,8 +109,8 @@ packages:
     resolution: {integrity: sha512-eBREGwDHRPHtdsg44t071GE2KRDEuJrf0J2uT5/qvJPB2+pfPZOKlx93dMZOFkE7QW5G0JWoczySD7a01Jf0iw==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
-  '@decimalturn/toml-patch@3.3.6':
-    resolution: {integrity: sha512-x73HVxlKdeiM7bXkMbnfx/DrT8+T2Yao8YDLBTv+k/YlhBJFad+FbbX5olzjwveqUTyA2doJiUZXy7yI3V+QPg==}
+  '@decimalturn/toml-patch@3.3.7':
+    resolution: {integrity: sha512-+3hXu97m/5xMQ+Nf2WEfsSVg7s6FN13mVKk/XAPlp4IGaOMBKl6DiYENj5xhbqV5Z3Zg2Z2zGgscwRaoxUu6gQ==}
     engines: {node: '>=16'}
 
   '@isaacs/nonrecursive-glob-match@1.1.0':
@@ -718,7 +718,7 @@ snapshots:
       '@babel/helper-string-parser': 8.1.3
       '@babel/helper-validator-identifier': 8.0.6
 
-  '@decimalturn/toml-patch@3.3.6': {}
+  '@decimalturn/toml-patch@3.3.7': {}
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
