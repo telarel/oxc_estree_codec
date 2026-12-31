@@ -1583,7 +1583,7 @@ const Page = (): React.JSX.Element => {
 
     const handleAddCard = React.useCallback((): void => {
         const title: string = draft.trim();
-        if (title.length === 0) return void 0;
+        if (title.length === 0) return;
         const card: Card = {
             id: `c-new-${title.length}-${columns.length}`,
             title,

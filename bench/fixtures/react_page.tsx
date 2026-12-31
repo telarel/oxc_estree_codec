@@ -207,7 +207,7 @@ const Page = (): React.JSX.Element => {
 
     const handleSubmit = React.useCallback((): void => {
         const title: string = draft.trim();
-        if (title.length === 0) return void 0;
+        if (title.length === 0) return;
         const card: Card = {
             id: `c-${total + 1}-${title.length}`,
             title,
