@@ -5,13 +5,13 @@
         "@apst/oxfmt": "~0.2.0",
         "@apst/oxlint": "~0.5.0",
         "@apst/tsconfig": "^1.0.0",
-        "@decimalturn/toml-patch": "^3.3.6",
+        "@decimalturn/toml-patch": "^3.3.7",
         "@types/node": "^26.6.12",
         "@types/react": "^19.3.4",
         "consola": "^3.4.2",
-        "oxfmt": "~0.83.0",
-        "oxlint": "^1.98.0",
-        "oxlint-tsgolint": "^7.0.2009",
+        "oxfmt": "~0.85.0",
+        "oxlint": "^1.100.0",
+        "oxlint-tsgolint": "^7.1.2000",
         "typescript": "^7.1.2"
     }
 }
